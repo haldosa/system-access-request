@@ -1,0 +1,153 @@
+_schema-version: 3.3.0
+ID: leverx-hw-2
+version: 1.0.1
+description: "A simple CAP project."
+parameters:
+  enable-parallel-deployments: true
+  deploy_mode: html5-repo
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
+modules:
+  - name: leverx-hw-2-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      instances: 1
+      buildpack: nodejs_buildpack
+    build-parameters:
+      builder: npm-ci
+    provides:
+      - name: srv-api # required by consumers of CAP services (e.g. approuter)
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: leverx-hw-2-auth
+      - name: leverx-hw-2-db
+      - name: leverx-hw-2-destination
+
+  - name: leverx-hw-2-db-deployer
+    type: hdb
+    path: gen/db
+    parameters:
+      buildpack: nodejs_buildpack
+    requires:
+      - name: leverx-hw-2-db
+
+  - name: leverx-hw-2-app-deployer
+    type: com.sap.application.content
+    path: gen
+    build-parameters:
+      build-result: app/
+      requires:
+        - name: leverxhw2systemaccessrequests
+          artifacts:
+            - systemaccessrequests.zip
+          target-path: app/
+    requires:
+      - name: leverx-hw-2-auth
+      - name: srv-api
+      - name: leverx-hw-2-html5-repo-host
+        parameters:
+          content-target: true
+          config:
+            HTML5Runtime_enabled: true
+    parameters:
+      config:
+        destinations:
+          - Name: srv-api
+            URL: ~{srv-api/srv-url}
+            Authentication: NoAuthentication
+            Type: HTTP
+            ProxyType: Internet
+            HTML5.ForwardAuthToken: true
+            HTML5.DynamicDestination: true
+
+  - name: leverxhw2systemaccessrequests
+    type: html5
+    path: app/system-access-requests
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+
+  - name: leverx-hw-2-destinations
+    type: com.sap.application.content
+    requires:
+      - name: leverx-hw-2-auth
+        parameters:
+          service-key:
+            name: leverx-hw-2-auth-key
+      - name: leverx-hw-2-html5-repo-host
+        parameters:
+          service-key:
+            name: leverx-hw-2-html5-repo-host-key
+      - name: srv-api
+      - name: leverx-hw-2-destination
+        parameters:
+          content-target: true
+    build-parameters:
+      no-source: true
+    parameters:
+      content:
+        subaccount:
+          existing_destinations_policy: update
+          destinations:
+            - Name: leverx-hw-2-html5-repository
+              ServiceInstanceName: leverx-hw-2-html5-repo-host
+              ServiceKeyName: leverx-hw-2-html5-repo-host-key
+              sap.cloud.service: leverxhw2.service
+            - Name: leverx-hw-2-auth
+              Authentication: OAuth2UserTokenExchange
+              ServiceInstanceName: leverx-hw-2-auth
+              ServiceKeyName: leverx-hw-2-auth-key
+              sap.cloud.service: leverxhw2.service
+
+resources:
+  - name: leverx-hw-2-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: leverx-hw-2-${org}-${space}
+        tenant-mode: dedicated
+        oauth2-configuration:
+          credential-types:
+            - "binding-secret"
+            - "x509"
+        role-collections:
+          - name: 'viewer (leverx-hw-2 ${org}-${space})'
+            description: 'generated'
+            role-template-references:
+              - '$XSAPPNAME.viewer'
+          - name: 'admin (leverx-hw-2 ${org}-${space})'
+            description: 'generated'
+            role-template-references:
+              - '$XSAPPNAME.admin'
+  - name: leverx-hw-2-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+  - name: leverx-hw-2-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+    requires:
+      - name: srv-api
+
+  - name: leverx-hw-2-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host

@@ -1,0 +1,188 @@
+{
+  "_version": "1.86.0",
+  "sap.app": {
+    "id": "systemaccessrequests",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": {
+      "version": "2.0.1"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "resources": "resources.json",
+    "sourceTemplate": {
+      "id": "@sap/generator-fiori:lrop",
+      "version": "1.28.0",
+      "toolsId": "09f75779-6d42-405b-bb9e-9133206f9bbd"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/service/leverx_hw_2/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "odataVersion": "4.0"
+        }
+      }
+    },
+    "crossNavigation": {
+  "inbounds": {
+    "systemaccessrequests-display": {
+      "semanticObject": "SystemsAccessRequest",
+      "action": "display",
+      "title": "Systems Access Requests",
+      "subTitle": "Manage employee system access requests",
+      "signature": {
+        "parameters": {},
+        "additionalParameters": "allowed"
+      }
+    }
+  }
+}
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "",
+      "favIcon": "",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.149.1",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.fe.templates": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "systemaccessrequests.i18n.i18n"
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      },
+      "@i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "uri": "i18n/i18n.properties"
+      }
+    },
+    "resources": {
+      "css": []
+    },
+    "routing": {
+      "config": {},
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "AccessRequestsList",
+          "target": "AccessRequestsList"
+        },
+        {
+          "pattern": "AccessRequests({key}):?query:",
+          "name": "AccessRequestsObjectPage",
+          "target": "AccessRequestsObjectPage"
+        },
+        {
+          "pattern": "AccessRequests({key})/approvalHistory({key2}):?query:",
+          "name": "ApprovalHistoryObjectPage",
+          "target": "ApprovalHistoryObjectPage"
+        }
+      ],
+      "targets": {
+        "AccessRequestsList": {
+          "type": "Component",
+          "id": "AccessRequestsList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "contextPath": "/AccessRequests",
+              "variantManagement": "Page",
+              "navigation": {
+                "AccessRequests": {
+                  "detail": {
+                    "route": "AccessRequestsObjectPage"
+                  }
+                }
+              },
+              "controlConfiguration": {
+                "@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable"
+                  }
+                }
+              },
+              "initialLoad": "Enabled"
+            }
+          }
+        },
+        "AccessRequestsObjectPage": {
+          "type": "Component",
+          "id": "AccessRequestsObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "editableHeaderContent": false,
+              "contextPath": "/AccessRequests",
+              "navigation": {
+                "approvalHistory": {
+                  "detail": {
+                    "route": "ApprovalHistoryObjectPage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ApprovalHistoryObjectPage": {
+          "type": "Component",
+          "id": "ApprovalHistoryObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "editableHeaderContent": false,
+              "contextPath": "/AccessRequests/approvalHistory"
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  },
+  "sap.fe": {
+    "app": {
+      "enableLazyLoading": true
+    }
+  },
+  "sap.cloud": {
+    "public": true,
+    "service": "leverxhw2.service"
+  }
+}

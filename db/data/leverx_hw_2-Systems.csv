@@ -1,0 +1,4 @@
+ID,systemId,systemName,systemType
+aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa,SAP_S4HANA,SAP S/4HANA,ERP
+bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb,SAP_SUCCESSFACTORS,SAP SuccessFactors,HCM
+cccccccc-cccc-cccc-cccc-cccccccccccc,SAP_BUILD_CODE,SAP Build Code,Development
